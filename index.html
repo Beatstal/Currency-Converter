@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Currency Converter – ตัวแปลงสกุลเงิน</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Prompt", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top left, #dbeafe 0, #e9d5ff 35%, #f9a8d4 70%, #fef2ff 100%);
+      color: #111827;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 1000px;
+      padding: 32px 18px 40px;
+    }
+
+    .app-card {
+      background: radial-gradient(circle at top left, #ffffff 0, #eef2ff 40%, #fdf2ff 100%);
+      border-radius: 28px;
+      padding: 28px 26px 24px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      box-shadow: 0 30px 80px rgba(79, 70, 229, 0.25);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      background: radial-gradient(circle at 30% 20%, #60a5fa, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      color: #eff6ff;
+      box-shadow: 0 24px 60px rgba(79, 70, 229, 0.7);
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .header-subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Illustration */
+    .illustration {
+      display: flex;
+      justify-content: center;
+    }
+
+    .illustration-card {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 4/3;
+      border-radius: 26px;
+      background: radial-gradient(circle at top left, #bfdbfe 0, #a5b4fc 40%, #f472b6 80%);
+      box-shadow: 0 28px 70px rgba(30, 64, 175, 0.7);
+      padding: 18px 18px;
+      color: #eff6ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .illus-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .illus-text {
+      font-size: 13px;
+      max-width: 260px;
+    }
+
+    .bubble-card {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      right: 18px;
+      border-radius: 22px;
+      background: #eff6ff;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+      padding: 10px 12px;
+      color: #111827;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bubble-row {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .bubble-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .bubble-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sparkle {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.9;
+    }
+    .sparkle.s1 { top: 20px; right: 32px; }
+    .sparkle.s2 { top: 52px; left: 26px; }
+    .sparkle.s3 { bottom: 110px; right: 40px; }
+
+    /* Converter panel */
+    .panel {
+      background: #f9fafb;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(191, 219, 254, 0.9);
+      box-shadow: 0 18px 40px rgba(148, 163, 184, 0.3);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #111827;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .amount-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .amount-input {
+      flex: 1 1 160px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .amount-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.5);
+    }
+
+    .swap-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: #e0e7ff;
+      color: #4338ca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(129, 140, 248, 0.7);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .swap-btn:hover {
+      transform: translateY(-1px) rotate(90deg);
+      background: #c7d2fe;
+      box-shadow: 0 16px 32px rgba(79, 70, 229, 0.8);
+    }
+
+    .currency-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .currency-select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .currency-select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.5);
+    }
+
+    .currency-label {
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    /* Result display */
+    .result-box {
+      border-radius: 18px;
+      background: #eef2ff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .result-main {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .result-sub {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #c7d2fe;
+      background: #e0e7ff;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .pill.offline {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .rate-line {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    .error {
+      font-size: 12px;
+      color: #b91c1c;
+      min-height: 16px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="app-card">
+      <header class="header">
+        <div class="header-icon">💱</div>
+        <h1 class="header-title">Currency Converter – ตัวแปลงสกุลเงิน</h1>
+        <p class="header-subtitle">
+          เลือกสกุลเงิน ใส่จำนวนเงิน แล้วดูอัตราแลกเปลี่ยนอัปเดตอัตโนมัติ (มีระบบสำรองเมื่อดึงข้อมูล real-time ไม่ได้)
+        </p>
+      </header>
+
+      <div class="layout">
+        <!-- Illustration -->
+        <div class="illustration">
+          <div class="illustration-card">
+            <div class="sparkle s1">✨</div>
+            <div class="sparkle s2">💫</div>
+            <div class="sparkle s3">✨</div>
+            <div class="illus-title">แลกเงินได้ในไม่กี่วินาที</div>
+            <p class="illus-text">
+              เครื่องมือนี้ช่วยให้คุณเปรียบเทียบอัตราแลกเปลี่ยนของหลายสกุลเงินได้อย่างรวดเร็ว
+              เหมาะสำหรับวางแผนท่องเที่ยว หรือคิดต้นทุนเวลาซื้อของออนไลน์จากต่างประเทศ
+            </p>
+
+            <div class="bubble-card">
+              <div>
+                <div class="bubble-row">ตัวอย่างการคำนวณ</div>
+                <div class="bubble-amount">1,000 THB ≈ 27.XX USD</div>
+              </div>
+              <div>
+                <span class="bubble-tag">
+                  🔄 Real-time
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Converter Panel -->
+        <section class="panel">
+          <h2 class="section-title">แปลงค่าเงิน</h2>
+
+          <!-- Amount -->
+          <div class="row">
+            <label for="amount-input">จำนวนเงิน</label>
+            <div class="amount-row">
+              <input id="amount-input" class="amount-input" type="number" min="0" step="0.01" value="1000" />
+            </div>
+            <div class="helper-text">
+              ปรับจำนวนเงินได้ตามต้องการ ระบบจะคำนวณใหม่ให้อัตโนมัติ
+            </div>
+          </div>
+
+          <!-- Currencies -->
+          <div class="row">
+            <label>เลือกสกุลเงิน</label>
+            <div class="currency-row">
+              <div>
+                <select id="from-currency" class="currency-select"></select>
+                <div class="currency-label">จากสกุลเงินนี้</div>
+              </div>
+              <button id="swap-btn" class="swap-btn" title="สลับสกุลเงิน">
+                ⇄
+              </button>
+              <div>
+                <select id="to-currency" class="currency-select"></select>
+                <div class="currency-label">เป็นสกุลเงินนี้</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="row">
+            <div class="result-box">
+              <div>
+                <div class="result-main" id="result-main">--</div>
+                <div class="result-sub" id="result-sub">ใส่จำนวนเงินเพื่อดูผลลัพธ์</div>
+              </div>
+              <div id="live-pill" class="pill">กำลังโหลดเรท…</div>
+            </div>
+            <div class="rate-line" id="rate-line">อัตราแลกเปลี่ยนจะแสดงที่นี่</div>
+            <div class="helper-text" id="updated-time">กำลังดึงข้อมูลอัตราแลกเปลี่ยนล่าสุด…</div>
+            <div class="error" id="error-msg"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // CONFIG & FALLBACK DATA
+    // -----------------------------
+    const API_URL = "https://api.exchangerate.host/latest?base=USD";
+
+    // ค่าประมาณสำรอง (base = USD) ใช้ในกรณีเรียก API ไม่ได้
+    const FALLBACK_RATES = {
+      base: "USD",
+      date: "offline",
+      rates: {
+        USD: 1,
+        EUR: 0.92,
+        THB: 36.5,
+        JPY: 153.0,
+        GBP: 0.79,
+        CNY: 7.2,
+        SGD: 1.35,
+        KRW: 1350,
+        AUD: 1.50,
+        HKD: 7.8
+      }
+    };
+
+    const CURRENCY_OPTIONS = [
+      "THB",
+      "USD",
+      "EUR",
+      "JPY",
+      "GBP",
+      "CNY",
+      "SGD",
+      "KRW",
+      "AUD",
+      "HKD"
+    ];
+
+    let rateData = FALLBACK_RATES; // เริ่มต้นด้วยค่า fallback
+    let isLive = false;
+
+    // -----------------------------
+    // DOM ELEMENTS
+    // -----------------------------
+    const amountInput = document.getElementById("amount-input");
+    const fromCurrencySelect = document.getElementById("from-currency");
+    const toCurrencySelect = document.getElementById("to-currency");
+    const swapBtn = document.getElementById("swap-btn");
+
+    const resultMain = document.getElementById("result-main");
+    const resultSub = document.getElementById("result-sub");
+    const rateLine = document.getElementById("rate-line");
+    const livePill = document.getElementById("live-pill");
+    const updatedTime = document.getElementById("updated-time");
+    const errorMsg = document.getElementById("error-msg");
+
+    // -----------------------------
+    // INIT SELECT OPTIONS
+    // -----------------------------
+    function initCurrencySelects() {
+      CURRENCY_OPTIONS.forEach((code) => {
+        const opt1 = document.createElement("option");
+        opt1.value = code;
+        opt1.textContent = code;
+        const opt2 = opt1.cloneNode(true);
+        fromCurrencySelect.appendChild(opt1);
+        toCurrencySelect.appendChild(opt2);
+      });
+
+      // ค่าตั้งต้น: THB -> USD
+      fromCurrencySelect.value = "THB";
+      toCurrencySelect.value = "USD";
+    }
+
+    // -----------------------------
+    // FETCH LIVE RATES
+    // -----------------------------
+    async function fetchRates() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (!data || !data.rates) throw new Error("Invalid response");
+
+        rateData = {
+          base: data.base || "USD",
+          date: data.date || "",
+          rates: data.rates
+        };
+        isLive = true;
+
+        livePill.textContent = "LIVE – ใช้อัตราแลกเปลี่ยนล่าสุด";
+        livePill.classList.remove("offline");
+        updatedTime.textContent = "อัปเดตล่าสุด: " + (rateData.date || "ไม่ทราบวันเวลา");
+      } catch (err) {
+        // ถ้าเรียก API ไม่ได้ ใช้ค่า fallback ไปเลย
+        rateData = FALLBACK_RATES;
+        isLive = false;
+        livePill.textContent = "โหมดประมาณค่า (ใช้เรทสำรองในระบบ)";
+        livePill.classList.add("offline");
+        updatedTime.textContent = "ไม่สามารถดึงข้อมูล real-time ได้ ขณะนี้ใช้อัตราแลกเปลี่ยนสำรองภายในระบบ";
+        console.warn("ใช้ fallback rates:", err);
+      } finally {
+        convertAndDisplay(); // คำนวณครั้งแรกหลังโหลดเรท
+      }
+    }
+
+    // -----------------------------
+    // CONVERSION LOGIC
+    // -----------------------------
+    function getRate(from, to) {
+      if (from === to) return 1;
+      const r = rateData.rates;
+      if (!r[from] || !r[to]) return null;
+
+      // base = USD (1 USD = r[XXX])
+      // 1 from = (1 / r[from]) USD
+      // -> to = (1 / r[from]) * r[to]
+      return r[to] / r[from];
+    }
+
+    function convertAndDisplay() {
+      errorMsg.textContent = "";
+
+      const amount = parseFloat(amountInput.value);
+      const from = fromCurrencySelect.value;
+      const to = toCurrencySelect.value;
+
+      if (isNaN(amount) || amount < 0) {
+        resultMain.textContent = "--";
+        resultSub.textContent = "กรุณาใส่จำนวนเงินให้ถูกต้อง";
+        rateLine.textContent = "อัตราแลกเปลี่ยนจะแสดงที่นี่";
+        return;
+      }
+
+      const rate = getRate(from, to);
+      if (rate === null) {
+        errorMsg.textContent = "ไม่พบอัตราแลกเปลี่ยนสำหรับสกุลเงินที่เลือก";
+        return;
+      }
+
+      const converted = amount * rate;
+
+      resultMain.textContent =
+        amount.toLocaleString("th-TH", { maximumFractionDigits: 2 }) +
+        " " +
+        from +
+        " ≈ " +
+        converted.toLocaleString("th-TH", { maximumFractionDigits: 2 }) +
+        " " +
+        to;
+
+      resultSub.textContent =
+        "ประมาณการจากอัตราแลกเปลี่ยนล่าสุด" + (isLive ? " (โหมด LIVE)" : " (โหมดประมาณค่า)");
+
+      const singleRate = getRate(from, to);
+      const reverseRate = getRate(to, from);
+
+      rateLine.textContent =
+        "1 " +
+        from +
+        " ≈ " +
+        singleRate.toLocaleString("th-TH", { maximumFractionDigits: 4 }) +
+        " " +
+        to +
+        "   •   1 " +
+        to +
+        " ≈ " +
+        reverseRate.toLocaleString("th-TH", { maximumFractionDigits: 4 }) +
+        " " +
+        from;
+    }
+
+    // -----------------------------
+    // EVENTS
+    // -----------------------------
+    amountInput.addEventListener("input", convertAndDisplay);
+    fromCurrencySelect.addEventListener("change", convertAndDisplay);
+    toCurrencySelect.addEventListener("change", convertAndDisplay);
+
+    // สลับสกุลเงิน
+    swapBtn.addEventListener("click", () => {
+      const from = fromCurrencySelect.value;
+      fromCurrencySelect.value = toCurrencySelect.value;
+      toCurrencySelect.value = from;
+      convertAndDisplay();
+    });
+
+    // กด Enter ในช่องจำนวนเงินให้คำนวณด้วย
+    amountInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") convertAndDisplay();
+    });
+
+    // -----------------------------
+    // INIT
+    // -----------------------------
+    initCurrencySelects();
+    fetchRates(); // ดึงเรทจริง + คำนวณครั้งแรก
+  </script>
+</body>
+</html>
